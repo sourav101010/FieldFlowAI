@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "FieldFlow",
+    "slug": "fieldflow",
+    "scheme": "fieldflow",
+    "version": "1.15.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#000000",
+    "platforms": ["android", "ios"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fieldflow.mobile",
+      "infoPlist": { "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true } }
+    },
+    "android": {
+      "package": "com.fieldflow.mobile",
+      "versionCode": 16,
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW"]
+    },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      "expo-web-browser",
+      "@react-native-community/datetimepicker",
+      ["expo-image-picker", {
+        "photosPermission": "FieldFlow uses your photos for the jobs, certificates and profile picture you add.",
+        "cameraPermission": "FieldFlow uses the camera for the photos you take of a job, a certificate or yourself.",
+        "microphonePermission": false
+      }],
+      ["expo-location", { "locationWhenInUsePermission": "FieldFlow uses your location to fill in the address of a job, and when you check in at one." }],
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
+    ]
+  }
+}

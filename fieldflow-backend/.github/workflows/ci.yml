@@ -1,0 +1,46 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    name: Unit & API tests (SQLite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+
+  migrations:
+    name: Alembic migrations (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fieldflow
+          POSTGRES_PASSWORD: fieldflow
+          POSTGRES_DB: fieldflow
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fieldflow"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://fieldflow:fieldflow@localhost:5432/fieldflow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: alembic upgrade head
+      - name: Models and migrations must match
+        run: alembic check
+      - name: Downgrade and upgrade again
+        run: alembic downgrade base && alembic upgrade head

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>FieldFlow map</title>
+<style>/*CSS*/</style>
+<style>
+html, body, #map { height: 100%; margin: 0; background: #e8e8e8; }
+.leaflet-container { font: 12px system-ui, sans-serif; }
+#pin { position: absolute; z-index: 1000; left: 50%; top: 50%; width: 44px; height: 44px; margin: -44px 0 0 -22px; pointer-events: none; filter: drop-shadow(0 3px 3px #0006); }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<svg id="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M12 1a8 8 0 0 0-8 8c0 5.700 8 15 8 15s8-9.300 8-15a8 8 0 0 0-8-8Z"/><circle cx="12" cy="9" r="3" fill="#fff"/></svg>
+<script>/*JS*/</script>
+<script>
+// The pin stays in the middle and the map moves under it. The website (in a frame) and the app (in a web view) both show
+// this page, tell it where to go, and hear where the pin is. It never asks for the location itself.
+var map = L.map("map", { zoomSnap: 1 }).setView([23.7808, 90.4074], 12);
+map.attributionControl.setPrefix(false);
+L.tileLayer("/*TILES*/", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+function tell(data) {
+  if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(data));
+  else if (parent !== window) parent.postMessage(data, "*");
+}
+function goTo(lat, lon) { map.setView([lat, lon], 17, { animate: false }); }
+addEventListener("message", function (e) {
+  if (e.source === parent && e.data && isFinite(e.data.lat) && isFinite(e.data.lon)) goTo(+e.data.lat, +e.data.lon);
+});
+map.on("moveend", function () { var c = map.getCenter().wrap(); tell({ lat: c.lat, lon: c.lng }); });
+tell({ ready: true });
+</script>
+</body>
+</html>
